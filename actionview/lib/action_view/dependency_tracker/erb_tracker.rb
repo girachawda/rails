@@ -136,7 +136,7 @@ module ActionView
             while pos < dependency.bytesize
               if interpolation_pos = dependency.byteindex(/\#{/, pos)
                 unmatched_brackets = 1
-                wildcard_dependency << dependency.byteslice(0, interpolation_pos)
+                wildcard_dependency << dependency.byteslice(pos, interpolation_pos - pos)
                 pos = interpolation_pos + 2
 
                 while unmatched_brackets > 0 && pos < dependency.bytesize

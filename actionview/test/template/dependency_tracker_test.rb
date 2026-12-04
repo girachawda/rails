@@ -297,6 +297,14 @@ module SharedTrackerTests
     assert_equal [ "*/comments" ], tracker.dependencies
   end
 
+  def test_dependencies_with_several_interpolations
+    template = FakeTemplate.new('<%= render "shared/#{theme}_#{kind}/card" %>', :erb)
+
+    tracker = make_tracker("interpolation/_string", template)
+
+    assert_equal ["shared/*_*/card"], tracker.dependencies
+  end
+
   def test_dependencies_with_interpolation_with_nested_braces
     view_paths = ActionView::PathSet.new([File.expand_path("../fixtures/digestor", __dir__)])
 
