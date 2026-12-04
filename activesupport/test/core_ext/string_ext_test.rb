@@ -56,6 +56,27 @@ class StringInflectionsTest < ActiveSupport::TestCase
     EOS
   end
 
+  def test_strip_heredoc_with_tabs_and_crlf_line_endings
+    assert_equal "foo\r\n  bar\r\nbaz", "\t\tfoo\r\n\t\t  bar\r\n\t\tbaz".strip_heredoc
+  end
+
+  def test_strip_heredoc_ignores_the_indentation_of_whitespace_only_lines
+    assert_equal "foo\n  bar\n", "    foo\n      bar\n  ".strip_heredoc
+  end
+
+  def test_strip_heredoc_with_multibyte_characters
+    assert_equal "こんにちは\n  世界", "  こんにちは\n    世界".strip_heredoc
+    assert_equal "\u3000foo\n  bar", "\u3000foo\n  bar".strip_heredoc
+  end
+
+  def test_strip_heredoc_returns_a_copy_of_a_mutable_string_without_margin
+    string = +"foo\n  bar"
+    assert_not_same string, string.strip_heredoc
+
+    frozen = "foo\n  bar"
+    assert_same frozen, frozen.strip_heredoc
+  end
+
   def test_pluralize
     SingularToPlural.each do |singular, plural|
       assert_equal(plural, singular.pluralize)

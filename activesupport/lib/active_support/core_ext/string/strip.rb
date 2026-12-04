@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "strscan"
-
 class String
   # Strips indentation in heredocs.
   #
@@ -29,16 +27,19 @@ class String
   # in the whole string, and removes that amount of leading whitespace.
   #: () -> String
   def strip_heredoc
-    scanner = StringScanner.new("")
+    # No line is indented, so there is nothing to strip. This also raises
+    # for strings that regular expressions can't match, like those with
+    # invalid byte sequences, before the bytes are read below.
+    return frozen? ? self : dup if empty? || !match?(/^[ \t]/)
 
     min_indent_len = nil
     lines = self.lines
 
     lines.each do |line|
-      scanner.string = line
-      indent_len = scanner.skip(/[ \t]*/)
+      indent_len = 0
+      indent_len += 1 while (byte = line.getbyte(indent_len)) == 32 || byte == 9 # " " or "\t"
 
-      next unless scanner.match?(/[^\r\n]/)
+      next if byte.nil? || byte == 10 || byte == 13 # "\n" or "\r"
 
       min_indent_len = indent_len if indent_len < (min_indent_len || Float::INFINITY)
     end
